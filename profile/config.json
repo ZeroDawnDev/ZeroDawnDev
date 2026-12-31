@@ -1,112 +1,30 @@
 {
-  "username": "ZeroDawnDev",
-  "name": "ALLEN",
-  "role": "AI Researcher | Software Engineer | Systems Developer",
-  "location": "Kyoto, Japan",
-  "about": [
-    {
-      "message": "Building GAIA \u2014 an in-house, modular intelligence architecture",
-      "date": "2027-01-01"
-    },
-    {
-      "message": "Learning autonomous agents, reinforcement learning and neural optimization",
-      "date": "2026-12-31"
-    },
-    {
-      "message": "Shipped a portfolio and research platform for ZeroDawn",
-      "date": "2026-11-27"
-    },
-    {
-      "message": "Started my software engineering journey in 2024",
-      "date": "2024-08-01"
-    }
-  ],
-  "stack": [
-    "Node.js",
-    "Python",
-    "PyTorch",
-    "TensorFlow",
-    "TypeScript",
-    "Next.js",
-    "React",
-    "Tailwind CSS",
-    "Framer Motion",
-    "Git",
-    "GitHub API",
-    "SQLite",
-    "Gymnasium",
-    "NumPy",
-    "Vercel",
-    "Cloudflare"
-  ],
-  "projects": [
-    {
-      "name": "GAIA",
-      "url": "https://github.com/ZeroDawnDev/GAIA",
-      "description": "A modular, in-house intelligence system built around memory, reasoning and coordinated subordinate systems.",
-      "language": "Python",
-      "tags": [
-        "AI Architecture",
-        "Agents",
-        "R&D"
-      ]
-    },
-    {
-      "name": "NAD",
-      "url": "https://github.com/ZeroDawnDev/NAD",
-      "description": "Neural Algorithm Distiller: teacher-guided model compression with a reinforcement-learning controller.",
-      "language": "Python",
-      "tags": [
-        "Knowledge Distillation",
-        "RL",
-        "Compression"
-      ]
-    },
-    {
-      "name": "ZeroDawn",
-      "url": "https://zero-touch-sand.vercel.app/",
-      "description": "A portfolio and research platform for experiments, projects and engineering work.",
-      "language": "TypeScript",
-      "tags": [
-        "Portfolio",
-        "Web",
-        "Research"
-      ]
-    },
-    {
-      "name": "ECHO",
-      "url": "https://github.com/ZeroDawnDev/ECHO",
-      "description": "An in-house transformer language model and language-processing subordinate for GAIA.",
-      "language": "Python",
-      "tags": [
-        "Transformer",
-        "NLP",
-        "GAIA"
-      ]
-    }
-  ],
-  "links": [
-    {
-      "label": "Instagram",
-      "url": "https://instagram.com/",
-      "icon": "instagram"
-    },
-    {
-      "label": "GitHub",
-      "url": "https://github.com/ZeroDawnDev",
-      "icon": "github"
-    },
-    {
-      "label": "LinkedIn",
-      "url": "https://www.linkedin.com/",
-      "icon": "linkedin"
-    },
-    {
-      "label": "Email",
-      "url": "mailto:hello@zerodawndev.com",
-      "icon": "mail"
-    }
-  ],
-  "photo": "profile/photo.jpg",
-  "accent": "red"
+ "username": "ZeroDawnDev",
+ "name": "ALLEN",
+ "role": "AI engineer and developer",
+ "location": "Kyoto, Japan",
+ "accent": ["#E1141A"],
+ "photo": "profile/photo.jpg",
+ "crop": null,
+ "about": [
+  {"message": "building GAIA, an intelligent AI operating system", "date": "today"},
+  {"message": "studying Japanese for JLPT N4", "date": "this week"},
+  {"message": "trained ECHO, a small encoder-only Transformer", "date": "Dec 2026"},
+  {"message": "started AI master's program at KCGI", "date": "2025"}
+ ],
+ "stack": [["Python","python"],["PyTorch","pytorch"],["SB3",""],["Gymnasium",""],["FastAPI","fastapi"],["React","react"],["Next.js","nextdotjs"],["TypeScript","typescript"],["Tailwind","tailwindcss"],["Vite","vite"],["Three.js","threedotjs"],["Firebase","firebase"],["SQLite","sqlite"],["Node.js","nodedotjs"],["Git","git"],["Whisper",""]],
+ "gaia": {"subordinates": [["AETHER","reasoning",false],["IRIS","vision",false],["ECHO","language",true],["NOVA","emotion",false],["VULCAN","execution",false],["ORION","planning",false],["LYRA","memory",true],["SERAPH","safety",false],["ZEPHYR","environment",false],["CRONOS","time",false]]},
+ "nad": {"title": "Neural Algorithm Distiller", "line": "An RL agent learns how much of each layer to prune"},
+ "projects": [
+  {"name":"GAIA","link":"https://github.com/ZeroDawnDev/GAIA","description":"Modular AI operating system with a core that coordinates subordinates.","language":"Python","tags":["architecture","agents"]},
+  {"name":"NAD","link":"https://github.com/ZeroDawnDev/NAD","description":"Neural network compression guided by reinforcement learning.","language":"Python","tags":["RL","pruning"]},
+  {"name":"ZeroDawn","link":"https://zero-touch-sand.vercel.app/","description":"The ZeroDawn website.","language":"TypeScript","tags":["web","portfolio"]},
+  {"name":"ECHO","link":"https://github.com/ZeroDawnDev/ECHO","description":"Encoder-only Transformer for language, part of GAIA.","language":"Python","tags":["NLP","PyTorch"]}
+ ],
+ "links": [
+  {"name":"Instagram","url":"https://instagram.com/","icon":"instagram"},
+  {"name":"GitHub","url":"https://github.com/ZeroDawnDev","icon":"github"},
+  {"name":"LinkedIn","url":"https://www.linkedin.com/in/allen-adhvaith-zerodawndev","icon":"linkedin"},
+  {"name":"Email","url":"mailto:hello@zerodawndev.com","icon":"email"}
+ ]
 }

@@ -1,4 +1,17 @@
-import fs from 'node:fs/promises';
-const files=(await fs.readdir('profile/cards')).filter(f=>f.endsWith('.svg'));
-const page=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Square Profile Cards Preview</title><style>body{font:16px monospace;background:#eee;color:#24100f;margin:24px auto;max-width:1320px}h1{font-size:24px}section{margin:28px 0}img{display:block;width:100%;margin:8px 0;border-radius:14px}.dark{background:#140a0b;padding:20px;border-radius:16px;color:#fff}</style></head><body><h1>GitHub README Card Preview</h1><p>Light and dark SVG card variants at README width.</p>${files.map(f=>`<section><h3>${f}</h3><img src="cards/${f}" alt="${f}"></section>`).join('')}<div class="dark"><h2>Dark mode preview</h2>${files.filter(f=>f.endsWith('-dark.svg')).map(f=>`<img src="cards/${f}" alt="${f}">`).join('')}</div></body></html>`;
-await fs.writeFile('profile/preview.html',page);console.log('Preview written to profile/preview.html');
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x').pathname;
+    if (url === '/') {
+      const md = await readFile('README.md', 'utf8');
+      const column = (mode, bg) => `<div style="width:846px;background:${bg};padding:16px">` +
+        md.replace(/<source[^>]*>/g, '').replace(/-light\.svg/g, `-${mode}.svg`) + '</div>';
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      return res.end(`<body style="margin:0;display:flex;gap:16px;align-items:flex-start">${column('light', '#fff')}${column('dark', '#0d1117')}`);
+    }
+    if (!/^\/profile\/cards\/[\w-]+\.svg$/.test(url)) throw 0;
+    res.setHeader('content-type', 'image/svg+xml');
+    res.end(await readFile('.' + url));
+  } catch { res.statusCode = 404; res.end('Not found'); }
+}).listen(4173, '127.0.0.1', () => console.log('Preview: http://localhost:4173'));

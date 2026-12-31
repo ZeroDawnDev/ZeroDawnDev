@@ -1,50 +1,41 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+const { username } = JSON.parse(await readFile('profile/config.json', 'utf8'));
 const token = process.env.GITHUB_TOKEN;
-if (!token) {
-  console.log('GITHUB_TOKEN is not set; skipping GitHub data fetch.');
-  process.exit(0);
+if (!token) { console.log('No GITHUB_TOKEN, skipping fetch.'); process.exit(0); }
+
+async function gql(query, variables) {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST', headers: { authorization: `bearer ${token}` },
+    body: JSON.stringify({ query, variables })
+  });
+  const json = await res.json();
+  if (!res.ok || json.errors) throw new Error(JSON.stringify(json.errors ?? json));
+  return json.data.user;
 }
-const config = JSON.parse(await fs.readFile(new URL('./config.json', import.meta.url), 'utf8'));
-const query = `query($login:String!){ user(login:$login){
-  name login avatarUrl followers{totalCount} starredRepositories{totalCount}
-  contributionsCollection(from:"2026-01-01T00:00:00Z",to:"2026-12-31T23:59:59Z"){
-    contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}
-  }
-  repositories(first:100,ownerAffiliations:OWNER, orderBy:{field:UPDATED_AT,direction:DESC}){
-    totalCount nodes{name url description stargazerCount forkCount primaryLanguage{name color}
-      languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}
-      defaultBranchRef{target{... on Commit{history(first:10){nodes{oid messageHeadline committedDate}}}}}
-    }
-  }
-  pullRequests(first:100,states:MERGED){totalCount}
-  issues(first:100,states:CLOSED){totalCount}
-}}`;
-const response = await fetch('https://api.github.com/graphql', {
-  method:'POST', headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
-  body:JSON.stringify({query,variables:{login:config.username}})
-});
-if (!response.ok) throw new Error(`GitHub GraphQL failed: ${response.status} ${await response.text()}`);
-const result = await response.json();
-if (result.errors) throw new Error(JSON.stringify(result.errors));
-const user = result.data.user;
-const repos = user.repositories.nodes;
-const commits = repos.reduce((sum,r)=>sum+(r.defaultBranchRef?.target?.history?.nodes?.length||0),0);
-const prs = user.pullRequests.totalCount, issues = user.issues.totalCount;
-const stars = repos.reduce((sum,r)=>sum+r.stargazerCount,0);
-const languageSizes = {};
-for (const repo of repos) for (const edge of repo.languages.edges)
-  languageSizes[edge.node.name]=(languageSizes[edge.node.name]||0)+edge.size;
-const out = {
- fetchedAt:new Date().toISOString(), username:user.login, followers:user.followers.totalCount,
- stars, repos:user.repositories.totalCount, commits, pullRequests:prs, issues,
- contributionCalendar:user.contributionsCollection.contributionCalendar,
- languages:Object.entries(languageSizes).sort((a,b)=>b[1]-a[1]).map(([name,size])=>({name,size})),
- repositories:repos.map(r=>({name:r.name,url:r.url,description:r.description||'',stars:r.stargazerCount,
-   language:r.primaryLanguage?.name||'Unknown',color:r.primaryLanguage?.color||'#888888',
-   tags:[],commits:r.defaultBranchRef?.target?.history?.nodes||[]})),
-};
-await fs.mkdir('profile/data',{recursive:true});
-await fs.writeFile('profile/data/github.json',JSON.stringify(out,null,2));
-console.log(`Saved public GitHub data for ${user.login}`);
+
+const user = await gql(`query($u:String!){user(login:$u){
+  followers{totalCount} pullRequests{totalCount} issues{totalCount}
+  contributionsCollection{totalCommitContributions
+    contributionCalendar{totalContributions weeks{contributionDays{date contributionCount weekday}}}}}}`, { u: username });
+
+let repos = [], after = null, page;
+do {
+  ({ repositories: page } = await gql(`query($u:String!,$a:String){user(login:$u){
+    repositories(first:100,after:$a,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){
+      totalCount pageInfo{hasNextPage endCursor}
+      nodes{stargazerCount languages(first:20){edges{size node{name}}}}}}}`, { u: username, a: after }));
+  repos.push(...page.nodes); after = page.pageInfo.endCursor;
+} while (page.pageInfo.hasNextPage);
+
+const languages = {};
+for (const r of repos) for (const e of r.languages.edges) languages[e.node.name] = (languages[e.node.name] ?? 0) + e.size;
+const cc = user.contributionsCollection;
+await mkdir('profile/data', { recursive: true });
+await writeFile('profile/data/github.json', JSON.stringify({
+  commits: cc.totalCommitContributions, prs: user.pullRequests.totalCount, issues: user.issues.totalCount,
+  stars: repos.reduce((s, r) => s + r.stargazerCount, 0), repos: page.totalCount,
+  followers: user.followers.totalCount, languages,
+  total: cc.contributionCalendar.totalContributions,
+  weeks: cc.contributionCalendar.weeks.map(w => w.contributionDays)
+}, null, 1));
+console.log('Saved profile/data/github.json');

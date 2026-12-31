@@ -1,56 +1,21 @@
-# ALLEN / ZeroDawnDev
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" alt="ALLEN, AI engineer and developer, Kyoto, Japan" width="100%"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg">
-  <img src="profile/cards/header-light.svg" alt="ALLEN profile header" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" alt="Commit log: building GAIA, an intelligent AI operating system (today); studying Japanese for JLPT N4 (this week); trained ECHO, a small encoder-only Transformer (Dec 2026); started AI master's program at KCGI (2025)" width="100%"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg">
-  <img src="profile/cards/about-light.svg" alt="About and recent commit log" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/gaia-dark.svg"><img src="profile/cards/gaia-light.svg" alt="GAIA core connected to: AETHER (reasoning, stub), IRIS (vision, stub), ECHO (language, implemented), NOVA (emotion, stub), VULCAN (execution, stub), ORION (planning, stub), LYRA (memory, implemented), SERAPH (safety, stub), ZEPHYR (environment, stub), CRONOS (time, stub)" width="100%"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg">
-  <img src="profile/cards/stack-light.svg" alt="Technology stack" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/nad-dark.svg"><img src="profile/cards/nad-light.svg" alt="Neural Algorithm Distiller: An RL agent learns how much of each layer to prune. Illustration." width="100%"></picture>
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg">
-  <img src="profile/cards/stats-light.svg" alt="GitHub activity statistics" width="49%">
-</picture>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg">
-  <img src="profile/cards/languages-light.svg" alt="Programming language grid" width="49%">
-</picture>
-</p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg">
-  <img src="profile/cards/streak-light.svg" alt="Annual contribution graph and streaks" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" alt="Tech stack: Python, PyTorch, SB3, Gymnasium, FastAPI, React, Next.js, TypeScript, Tailwind, Vite, Three.js, Firebase, SQLite, Node.js, Git, Whisper" width="100%"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg">
-  <img src="profile/cards/projects-heading-light.svg" alt="Selected projects heading" width="100%">
-</picture>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" alt="GitHub activity statistics" width="49%"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" alt="Languages used" width="49%"></picture></p>
 
-<a href="https://github.com/ZeroDawnDev/GAIA">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-0-dark.svg"><img src="profile/cards/project-0-light.svg" alt="GAIA project card" width="49%"></picture></a>
-<a href="https://github.com/ZeroDawnDev/NAD">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg"><img src="profile/cards/project-1-light.svg" alt="NAD project card" width="49%"></picture></a>
-<a href="https://zero-touch-sand.vercel.app/">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg"><img src="profile/cards/project-2-light.svg" alt="ZeroDawn project card" width="49%"></picture></a>
-<a href="https://github.com/ZeroDawnDev/ECHO">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg"><img src="profile/cards/project-3-light.svg" alt="ECHO project card" width="49%"></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" alt="Contribution graph and streaks" width="100%"></picture>
 
-<p align="center">
-<a href="https://instagram.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-0-dark.svg"><img src="profile/cards/link-0-light.svg" alt="Instagram link" width="23%"></picture></a>
-<a href="https://github.com/ZeroDawnDev"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg"><img src="profile/cards/link-1-light.svg" alt="GitHub link" width="23%"></picture></a>
-<a href="https://www.linkedin.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-2-dark.svg"><img src="profile/cards/link-2-light.svg" alt="LinkedIn link" width="23%"></picture></a>
-<a href="mailto:hello@zerodawndev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-3-dark.svg"><img src="profile/cards/link-3-light.svg" alt="Email link" width="23%"></picture></a>
-</p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg">
-  <img src="profile/cards/footer-light.svg" alt="Git push terminal footer" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg"><img src="profile/cards/projects-heading-light.svg" alt="Projects" width="100%"></picture>
+
+<p align="center"><a href="https://github.com/ZeroDawnDev/GAIA"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-0-dark.svg"><img src="profile/cards/project-0-light.svg" alt="GAIA: Modular AI operating system with a core that coordinates subordinates." width="49%"></picture></a> <a href="https://github.com/ZeroDawnDev/NAD"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg"><img src="profile/cards/project-1-light.svg" alt="NAD: Neural network compression guided by reinforcement learning." width="49%"></picture></a> <a href="https://zero-touch-sand.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg"><img src="profile/cards/project-2-light.svg" alt="ZeroDawn: The ZeroDawn website." width="49%"></picture></a> <a href="https://github.com/ZeroDawnDev/ECHO"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg"><img src="profile/cards/project-3-light.svg" alt="ECHO: Encoder-only Transformer for language, part of GAIA." width="49%"></picture></a></p>
+
+<p align="center"><a href="https://instagram.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-0-dark.svg"><img src="profile/cards/link-0-light.svg" alt="Instagram" width="23%"></picture></a> <a href="https://github.com/ZeroDawnDev"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg"><img src="profile/cards/link-1-light.svg" alt="GitHub" width="23%"></picture></a> <a href="https://www.linkedin.com/in/allen-adhvaith-zerodawndev"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-2-dark.svg"><img src="profile/cards/link-2-light.svg" alt="LinkedIn" width="23%"></picture></a> <a href="mailto:hello@zerodawndev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-3-dark.svg"><img src="profile/cards/link-3-light.svg" alt="Email" width="23%"></picture></a></p>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" alt="git push origin main: Everything up-to-date" width="100%"></picture>
