@@ -24,7 +24,7 @@ function sampleData() {
 // Colours. To change the accent, replace the reds below.
 const themes = {
   light: { card:'#FBF3EC', border:'#EAD3CC', text:'#1E0B0C', dim:'#7A5E5A', sq:['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'] },
-  dark:  { card:'#140A0B', border:'#2E1A1C', text:'#FBF3EC', dim:'#A98F8B', sq:['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E'] }
+dark:  { card:'#000000', border:'#262626', text:'#F5F5F5', dim:'#9A9A9A', sq:['#161616','#5A0D12','#9A1218','#E1141A','#FF5A5E'] }
 };
 const mix = (a, b, t) => '#' + [1,3,5].map(i => Math.round(parseInt(a.substr(i,2),16)*(1-t) + parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 
