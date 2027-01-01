@@ -195,14 +195,24 @@ const range = r => r.length ? `${r[0].date} to ${r.at(-1).date}` : 'none yet';
 const streak = t => card(t, 1280, 250, text => {
   const days = data.weeks.flat(), { best, current } = streaks(days), inBest = new Set(best.map(d => d.date));
   const max = Math.max(1, ...days.map(d => d.contributionCount));
-  let s = '', k = 0;
+  // The snake goes down one week and up the next, eating the coloured squares.
+  const N = data.weeks.length * 7, step = 0.05, T = N * step;
+  const at = i => { const w = Math.floor(i/7), r = i % 7; return [30 + w*16, 70 + (w % 2 ? 6 - r : r)*16]; };
+  const stops = [];
+  for (let i = 0; i < N; i++) if (i % 7 === 0 || i % 7 === 6) stops.push(`${n(i/N*100)}%{opacity:1;transform:translate(${at(i)[0]}px,${at(i)[1]}px)}`);
+  stops.push(`100%{opacity:1;transform:translate(${at(N-1)[0]}px,${at(N-1)[1]}px)}`);
+  let s = `<style>.snake{opacity:0;animation:snake ${n(T)}s linear infinite}@keyframes snake{${stops.join('')}}
+.eaten{animation:eaten ${n(T)}s linear infinite}@keyframes eaten{0%,45%{opacity:0}50%,100%{opacity:1}}</style>`;
   data.weeks.forEach((week, w) => week.forEach(d => {
     const x = 30 + w*16, y = 70 + d.weekday*16;
-    s += sq(x, y, 13, t.sq[d.contributionCount ? Math.ceil(d.contributionCount/max*4) : 0], anim('pop', w*0.035 + d.weekday*0.02));
-    if (inBest.has(d.date)) s += sq(x, y, 13, 'none', `stroke="${t.text}" stroke-width="2" ` + anim('pop', 2.5 + (k++) * Math.min(0.2, 4/best.length)));
+    const i = w*7 + (w % 2 ? 6 - d.weekday : d.weekday);
+    s += sq(x, y, 13, t.sq[0]);
+    if (d.contributionCount) s += sq(x, y, 13, t.sq[Math.ceil(d.contributionCount/max*4)], anim('eaten', i*step - T));
+    if (inBest.has(d.date)) s += sq(x, y, 13, 'none', `stroke="${t.text}" stroke-width="2"`);
   }));
+  for (let k = 7; k >= 0; k--) s += `<rect class="snake" width="13" height="13" rx="4" fill="${k ? t.sq[4] : t.text}" style="animation-delay:${n(k*step - T)}s"/>`;
   s += text('Past year, longest streak outlined', 30, 44, 20);
-  [['Total contributions', data.total, 'past year'], ['Current streak', current.length + ' days', range(current)], ['Longest streak', best.length + ' days', range(best)]]
+  [['Total contributions', data.total, 'past year'], ['Current streak', current.length + (current.length === 1 ? ' day' : ' days'), range(current)], ['Longest streak', best.length + ' days', range(best)]]
     .forEach(([a, b, c], i) => { const y = 42 + i*68; s += text(a, 930, y, 15, t.dim) + text(b, 930, y+28, 26) + text(c, 930, y+48, 13, t.dim); });
   return s;
 }, sample);
