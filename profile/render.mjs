@@ -10,6 +10,13 @@ let data, sample = false;
 try { data = JSON.parse(await readFile('profile/data/github.json', 'utf8')); }
 catch (e) { if (e.code !== 'ENOENT') throw e; sample = true; data = sampleData(); }
 
+// All public repos once fetched. A config entry with the same link overrides the text.
+const key = p => p.link.toLowerCase().replace(/\/$/, '');
+const own = new Map(cfg.projects.map(p => [key(p), p]));
+const projects = data?.projects
+  ? [...data.projects.map(p => own.get(key(p)) ?? p), ...cfg.projects.filter(p => !p.link.startsWith('https://github.com/'))]
+  : cfg.projects;
+
 function seeded(s = 7) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function sampleData() {
   const r = seeded(11), day = 864e5, start = Date.UTC(2025, 11, 28);
@@ -232,13 +239,16 @@ function wrap(s, max) {
 }
 const project = (t, p) => card(t, 630, 260, text => {
   const hash = createHash('sha1').update(p.name).digest();
-  let s = text(p.name, 30, 52, 28);
+  let s = text(p.name.length > 26 ? p.name.slice(0, 24) + '..' : p.name, 30, 52, 28);
   for (let i = 0; i < 15; i++) s += sq(500 + (i%5)*22, 24 + Math.floor(i/5)*22, 18, t.sq[hash[i] % 4], anim('pop', i*0.08));
   wrap(p.description, 52).slice(0, 3).forEach((l, i) => s += text(l, 30, 116 + i*26, 18, t.dim));
   s += sq(30, 214, 16, t.sq[3]) + text(p.language, 56, 228, 16);
   let x = 600;
+  // Keep only the tags that fit beside the language name.
   for (const tag of [...p.tags].reverse()) {
-    const w = tag.length*9 + 20; x -= w;
+    const w = tag.length*9 + 20;
+    if (x - w < 220) continue;
+    x -= w;
     s += `<rect x="${x}" y="206" width="${w}" height="32" rx="8" fill="${t.sq[0]}"/>` + text(tag, x + w/2, 227, 15, t.text, 'middle');
     x -= 8;
   }
@@ -255,7 +265,7 @@ const footer = t => card(t, 1280, 160, text => {
 
 await mkdir('profile/cards', { recursive: true });
 const jobs = { header, about, gaia, nad, stack, stats, languages, streak, 'projects-heading': heading, footer };
-cfg.projects.forEach((p, i) => jobs['project-' + i] = t => project(t, p));
+projects.forEach((p, i) => jobs['project-' + i] = t => project(t, p));
 cfg.links.forEach((l, i) => jobs['link-' + i] = t => link(t, l));
 for (const [name, make] of Object.entries(jobs))
   for (const [mode, t] of Object.entries(themes))
@@ -272,7 +282,7 @@ const md = [
   `<p align="center">${pic('stats', 'GitHub activity statistics', '49%')} ${pic('languages', 'Languages used', '49%')}</p>`,
   pic('streak', 'Contribution graph and streaks', '100%'),
   pic('projects-heading', 'Projects', '100%'),
-  `<p align="center">${cfg.projects.map((p, i) => linked(p.link, pic('project-' + i, `${p.name}: ${p.description}`, '49%'))).join(' ')}</p>`,
+  `<p align="center">${projects.map((p, i) => linked(p.link, pic('project-' + i, `${p.name}: ${p.description}`, '49%'))).join(' ')}</p>`,
   `<p align="center">${cfg.links.map((l, i) => linked(l.url, pic('link-' + i, l.name, '23%'))).join(' ')}</p>`,
   pic('footer', 'git push origin main: Everything up-to-date', '100%')
 ];

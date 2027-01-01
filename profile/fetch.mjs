@@ -21,9 +21,9 @@ const user = await gql(`query($u:String!){user(login:$u){
 let repos = [], after = null, page;
 do {
   ({ repositories: page } = await gql(`query($u:String!,$a:String){user(login:$u){
-    repositories(first:100,after:$a,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){
+    repositories(first:100,after:$a,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){
       totalCount pageInfo{hasNextPage endCursor}
-      nodes{stargazerCount languages(first:20){edges{size node{name}}}}}}}`, { u: username, a: after }));
+      nodes{name url description primaryLanguage{name} repositoryTopics(first:3){nodes{topic{name}}} stargazerCount languages(first:20){edges{size node{name}}}}}}}`, { u: username, a: after }));
   repos.push(...page.nodes); after = page.pageInfo.endCursor;
 } while (page.pageInfo.hasNextPage);
 
@@ -35,6 +35,10 @@ await writeFile('profile/data/github.json', JSON.stringify({
   commits: cc.totalCommitContributions, prs: user.pullRequests.totalCount, issues: user.issues.totalCount,
   stars: repos.reduce((s, r) => s + r.stargazerCount, 0), repos: page.totalCount,
   followers: user.followers.totalCount, languages,
+  projects: repos.filter(r => r.name.toLowerCase() !== username.toLowerCase()).map(r => ({
+    name: r.name, link: r.url, description: r.description ?? '',
+    language: r.primaryLanguage?.name ?? '', tags: r.repositoryTopics.nodes.map(t => t.topic.name)
+  })),
   total: cc.contributionCalendar.totalContributions,
   weeks: cc.contributionCalendar.weeks.map(w => w.contributionDays)
 }, null, 1));
