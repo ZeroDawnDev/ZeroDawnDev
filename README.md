@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" alt="ALLEN, AI engineer and developer, Kyoto, Japan" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" alt="ALLEN ADHVAITH, AI engineer and developer, Kyoto, Japan" width="100%"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" alt="Commit log: building GAIA, an intelligent AI operating system (today); studying Japanese for JLPT N4 (this week); trained ECHO, a small encoder-only Transformer (Dec 2026); started AI master's program at KCGI (2025)" width="100%"></picture>
 
