@@ -34,6 +34,9 @@ const sq = (x, y, s, fill, extra = '') => `<rect x="${n(x)}" y="${n(y)}" width="
 const anim = (cls, d) => `class="${cls}" style="animation-delay:${n(d)}s"`;
 
 const css = `
+.first{animation:first 12s linear infinite both}.second{opacity:0;animation:second 12s linear infinite both}
+@keyframes first{0%,44%{opacity:1}49%,94%{opacity:0}99%,100%{opacity:1}}
+@keyframes second{0%,44%{opacity:0}49%,94%{opacity:1}99%,100%{opacity:0}}
 .pop,.drop,.flip{transform-box:fill-box;transform-origin:center;animation:12s ease-out infinite both}
 .pop{animation-name:pop}.drop{animation-name:drop}.flip{animation-name:flip}
 .cover{opacity:0;animation:cover 12s linear infinite both}
@@ -65,21 +68,23 @@ async function portrait() {
   try { img = sharp(await readFile(cfg.photo)).rotate(); }
   catch (e) {
     if (e.code !== 'ENOENT') throw e;
-    return { placeholder: true, cells: Array.from({ length: 1600 }, (_, i) => {
-      const x = i % 40 - 19.5, y = Math.floor(i / 40);
+    return { placeholder: true, cells: Array.from({ length: N*N }, (_, i) => {
+      const x = (i % N) * 40 / N - 19.5, y = Math.floor(i / N) * 40 / N;
       return (x*x + (y-15)**2 < 81 || (y > 26 && (x/15)**2 + ((y-40)/14)**2 < 1)) ? 3 : -1; }) };
   }
   if (cfg.crop) img = sharp(await img.extract(cfg.crop).toBuffer()); // {left,top,width,height}
-  const raw = await img.resize(40, 40, { fit: 'cover', position: sharp.strategy.attention })
+  const raw = await img.resize(N, N, { fit: 'cover', position: sharp.strategy.attention })
     .flatten({ background: '#ffffff' }).toColourspace('srgb').raw().toBuffer();
   const px = i => [raw[i*3], raw[i*3+1], raw[i*3+2]];
-  const bg = [0,1,2].map(c => [0,39,80,119].reduce((s, i) => s + px(i)[c], 0) / 4);
-  const lum = Array.from({ length: 1600 }, (_, i) => {
+  const bg = [0,1,2].map(c => [0, N-1, 2*N, 3*N-1].reduce((s, i) => s + px(i)[c], 0) / 4);
+  const lum = Array.from({ length: N*N }, (_, i) => {
     const p = px(i);
     return Math.hypot(...p.map((v, c) => v - bg[c])) < 40 ? null : 0.299*p[0] + 0.587*p[1] + 0.114*p[2]; });
   const fg = lum.filter(v => v !== null), lo = Math.min(...fg), hi = Math.max(...fg);
   return { cells: lum.map(v => v === null ? -1 : Math.min(6, Math.floor((v - lo) / (hi - lo || 1) * 7))) };
 }
+
+const N = 64, P = 360 / N;
 const face = await portrait();
 
 const glyphs = Object.fromEntries(('A:ehhvhhh B:uhhuhhu C:ehggghe D:uhhhhhu E:vgguggv F:vgguggg G:ehgnhhf H:hhhvhhh I:e44444e J:72222ic K:hikoki' +
@@ -92,23 +97,23 @@ async function header(t, dark) {
   return card(t, 1280, 420, text => {
     let s = '';
     face.cells.forEach((v, i) => {
-      const x = 40 + (i%40)*9, y = 30 + Math.floor(i/40)*9;
+      const x = 40 + (i%N)*P, y = 30 + Math.floor(i/N)*P;
       // Light theme: darker photo pixels get deeper colour. Dark theme: brighter pixels get lighter colour.
-      s += v < 0 ? sq(x, y, 8, t.sq[0]) : sq(x, y, 8, tones[dark ? v : 6 - v], anim('pop', (i%40 + Math.floor(i/40)) * 0.025));
+      s += v < 0 ? sq(x, y, P - 0.7, t.sq[0]) : sq(x, y, P - 0.7, tones[dark ? v : 6 - v], anim('pop', (i%N + Math.floor(i/N)) * 1.6 / N));
     });
-    const name = cfg.name.toUpperCase().slice(0, 8), cols = name.length * 6 - 1, p = Math.min(22, Math.floor(780 / cols));
-    const rnd = seeded(5);
-    [...name].forEach((ch, k) => {
-      for (let c = 0; c < 6 && k*6 + c < cols; c++) for (let r = 0; r < 7; r++) {
-        const on = c < 5 && glyphs[ch] && (parseInt(glyphs[ch][r], 32) >> (4 - c)) & 1;
-        const x = 450 + (k*6 + c)*p, y = 80 + r*p;
-        s += sq(x, y, p - 3, on ? t.sq[3] : t.sq[0]) + sq(x, y, p - 3, t.sq[Math.floor(rnd()*5)], anim('cover', 0.8 + (k*6 + c)*0.05));
-      }
-    });
+    const names = [cfg.name.toUpperCase(), cfg.username.toUpperCase()];
+    const width = Math.max(...names.map(x => x.length)) * 6 - 1;
+    const p = Math.min(15, 800 / width);
+    for (let c = 0; c < width; c++) for (let r = 0; r < 7; r++) s += sq(450 + c*p, 110 + r*p, p - 2, t.sq[0]);
+    names.forEach((name, n) => [...name].forEach((ch, k) => {
+      for (let c = 0; c < 5; c++) for (let r = 0; r < 7; r++)
+        if (glyphs[ch] && (parseInt(glyphs[ch][r], 32) >> (4 - c)) & 1)
+          s += sq(450 + (k*6 + c)*p, 110 + r*p, p - 2, t.sq[3], anim(n ? 'second' : 'first', (k*6 + c)*0.012));
+    }));
     s += `<defs><linearGradient id="g"><stop offset="0" stop-color="${t.sq[4]}" stop-opacity="0"/><stop offset=".5" stop-color="${t.sq[4]}"/><stop offset="1" stop-color="${t.sq[4]}" stop-opacity="0"/></linearGradient></defs>`;
-    s += `<rect class="sweep" x="420" y="72" width="90" height="${7*p + 12}" fill="url(#g)"/>`;
-    s += text(cfg.role, 450, 300, 30) + text(cfg.location, 450, 346, 22, t.dim);
-    if (face.placeholder) s += text('Placeholder portrait: add profile/photo.jpg', 450, 388, 15, t.dim);
+    s += `<rect class="sweep" x="420" y="104" width="90" height="${7*p + 10}" fill="url(#g)"/>`;
+    s += text(cfg.role, 450, 250, 28) + text(cfg.location, 450, 294, 20, t.dim);
+    if (face.placeholder) s += text('Placeholder portrait: add profile/photo.jpg', 450, 408, 13, t.dim);
     return s;
   });
 }
