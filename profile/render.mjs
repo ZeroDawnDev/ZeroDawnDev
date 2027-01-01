@@ -265,7 +265,7 @@ const footer = t => card(t, 1280, 160, text => {
 
 await mkdir('profile/cards', { recursive: true });
 const jobs = { header, about, gaia, nad, stack, stats, languages, streak, 'projects-heading': heading, footer };
-projects.forEach((p, i) => jobs['project-' + i] = t => project(t, p));
+projects.forEach((p, i) => jobs['project-' + p.name.replace(/[^\w-]/g, '_')] = t => project(t, p));
 cfg.links.forEach((l, i) => jobs['link-' + i] = t => link(t, l));
 for (const [name, make] of Object.entries(jobs))
   for (const [mode, t] of Object.entries(themes))
@@ -282,7 +282,7 @@ const md = [
   `<p align="center">${pic('stats', 'GitHub activity statistics', '49%')} ${pic('languages', 'Languages used', '49%')}</p>`,
   pic('streak', 'Contribution graph and streaks', '100%'),
   pic('projects-heading', 'Projects', '100%'),
-  `<p align="center">${projects.map((p, i) => linked(p.link, pic('project-' + i, `${p.name}: ${p.description}`, '49%'))).join(' ')}</p>`,
+  `<p align="center">${projects.map((p, i) => linked(p.link, pic('project-' + p.name.replace(/[^\w-]/g, '_'), `${p.name}: ${p.description}`, '49%'))).join(' ')}</p>`,
   `<p align="center">${cfg.links.map((l, i) => linked(l.url, pic('link-' + i, l.name, '23%'))).join(' ')}</p>`,
   pic('footer', 'git push origin main: Everything up-to-date', '100%')
 ];
