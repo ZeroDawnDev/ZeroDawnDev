@@ -41,6 +41,10 @@ const sq = (x, y, s, fill, extra = '') => `<rect x="${n(x)}" y="${n(y)}" width="
 const anim = (cls, d) => `class="${cls}" style="animation-delay:${n(d)}s"`;
 
 const css = `
+.flow{stroke-dasharray:5 19;animation:flow 1.2s linear infinite}
+.scan{opacity:0;animation:scan 12s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@keyframes scan{0%{opacity:0;transform:none}8%,11%{opacity:1;transform:none}45%{opacity:1;transform:translateX(980px)}50%,100%{opacity:0;transform:translateX(980px)}}
 .first{animation:first 12s linear infinite both}.second{opacity:0;animation:second 12s linear infinite both}
 @keyframes first{0%,44%{opacity:1}49%,94%{opacity:0}99%,100%{opacity:1}}
 @keyframes second{0%,44%{opacity:0}49%,94%{opacity:1}99%,100%{opacity:0}}
@@ -214,17 +218,28 @@ const gaia = t => card(t, 1280, 480, text => {
     + text('Solid: implemented. Dashed: stub.', 640, 456, 16, t.dim, 'middle');
 });
 
-const nad = t => card(t, 1280, 360, text => {
-  const rnd = seeded(23);
-  let s = text(cfg.nad.title, 40, 48, 26) + text(cfg.nad.line, 40, 80, 17, t.dim);
-  [8, 8, 7, 7, 6, 4].forEach((count, l) => {
-    for (let i = 0; i < count; i++) {
-      const x = 180 + l*180, y = 110 + i*26 + (8-count)*13, pruned = rnd() < 0.3;
-      s += sq(x, y, 20, pruned ? t.sq[0] : t.sq[3]);
-      if (pruned) s += sq(x, y, 20, t.sq[3], anim('cover', 1 + l*0.6));
-    }
+const nad = t => card(t, 1280, 500, text => {
+  const rnd = seeded(23), X = l => 150 + l*196;
+  const layers = [8, 8, 7, 7, 6, 4].map((count, l) => Array.from({ length: count }, (_, i) =>
+    ({ x: X(l), y: 120 + i*30 + (8-count)*15, cut: l > 0 && l < 5 && rnd() < 0.35 })));
+  let s = text(cfg.nad.title, 40, 48, 28) + text(cfg.nad.line, 40, 80, 18, t.dim);
+  layers.slice(1).forEach((layer, l) => layers[l].forEach((a, i) => layer.forEach((b, j) => {
+    if (Math.abs((a.y - b.y) / 30) > 1.2 && (i + j) % 5) return;
+    const d = `M${a.x+11} ${a.y+11}L${b.x+11} ${b.y+11}`;
+    if (a.cut || b.cut) s += `<path d="${d}" stroke="${t.sq[2]}" stroke-width="1" ${anim('cover', 1 + (b.cut ? l+1 : l)*0.8)}/>`;
+    else s += `<path d="${d}" stroke="${t.sq[1]}" stroke-width="1.5"/>` + ((i + j) % 3 ? '' : `<path class="flow" d="${d}" stroke="${t.sq[4]}" stroke-width="2"/>`);
+  })));
+  layers.forEach((layer, l) => layer.forEach(n => {
+    s += sq(n.x, n.y, 22, n.cut ? t.card : t.sq[3], n.cut ? `stroke="${t.sq[1]}" stroke-dasharray="3 3"` : '');
+    if (n.cut) s += sq(n.x, n.y, 22, t.sq[4], anim('cover', 1 + l*0.8));
+  }));
+  s += `<g class="scan"><rect x="${X(0)-16}" y="106" width="54" height="262" rx="10" fill="${t.sq[3]}" fill-opacity=".12" stroke="${t.sq[4]}" stroke-width="2"/>${text('agent', X(0)+11, 388, 14, t.sq[4], 'middle')}</g>`;
+  ['Trained network', 'DDPG agent prunes', 'Distillation recovers', 'Compact network'].forEach((label, i) => {
+    const x = 40 + i*312;
+    s += `<g ${anim('pop', 0.3 + i*0.5)}><rect x="${x}" y="420" width="264" height="48" rx="10" fill="${t.sq[0]}" stroke="${t.sq[2]}"/>${text(label, x+132, 450, 17, t.text, 'middle')}</g>`;
+    if (i < 3) [0,1,2].forEach(k => s += sq(x + 272 + k*11, 440, 7, t.sq[3], anim('pop', 0.6 + i*0.5 + k*0.1)));
   });
-  return s + text('Illustration of pruning, not experiment results', 1240, 340, 15, t.dim, 'end');
+  return s + text('Illustration, not experiment results', 1240, 48, 14, t.dim, 'end');
 });
 
 const heading = t => card(t, 1280, 90, text => [0,1,2,3].map(i => sq(36 + i*26, 35, 20, t.sq[i+1], anim('pop', i*0.2))).join('') + text('Projects', 156, 55, 28));
