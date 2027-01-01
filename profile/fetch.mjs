@@ -28,7 +28,7 @@ do {
 } while (page.pageInfo.hasNextPage);
 
 const languages = {};
-for (const r of repos) for (const e of r.languages.edges) languages[e.node.name] = (languages[e.node.name] ?? 0) + e.size;
+for (const r of repos) for (const e of r.languages.edges) if (e.node.name !== 'Jupyter Notebook') languages[e.node.name] = (languages[e.node.name] ?? 0) + e.size;
 const cc = user.contributionsCollection;
 await mkdir('profile/data', { recursive: true });
 await writeFile('profile/data/github.json', JSON.stringify({
